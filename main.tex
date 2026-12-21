@@ -1,0 +1,663 @@
+\pdfgentounicode=1
+\input{glyphtounicode}
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[margin=1in]{geometry}
+\usepackage{array,longtable,booktabs}
+\usepackage{tikz}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.17}
+\PassOptionsToPackage{hyphens}{url}
+\usepackage[hidelinks]{hyperref}
+\usepackage[capitalise,nameinlink]{cleveref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\ang}[1]{\langle #1\rangle}
+\newcommand{\Prob}{\mathbf{P}}
+\newcommand{\Exp}{\mathbf{E}}
+\DeclareMathOperator{\adj}{adj}
+\DeclareMathOperator{\Cov}{Cov}
+\DeclareMathOperator{\sech}{sech}
+\title{The inverse covariance matrix of six spins in a ferromagnetic Ising model}
+\author{Yitzchak Shmalo\thanks{Einstein Institute of Mathematics and the Rachel and Selim Benin School of Computer
+Science and Engineering, The Hebrew University of Jerusalem, Jerusalem, Israel. Research done in partnership with Axia
+(BRAG Research Partnership).}}
+\date{December 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+Consider a ferromagnetic Ising model with pair interactions and zero external field on a finite graph, and observe at
+most six of its spins. We prove that the inverse of the covariance matrix of the observed spins has nonpositive
+off-diagonal entries, whatever the graph and however many spins are left unobserved. Equivalently, the partial
+correlation of any two observed spins given the other observed spins is nonnegative. The main step is an inequality for
+the Ising magnetization at four external fields. It holds after averaging over independent random signs and is
+proved by induction on the number of vertices. The passage from this inequality to the matrix statement uses an exact
+computer verification that four explicit polynomials have nonnegative coefficients. This answers, for six observed
+spins, a question raised by Sokal in 1982; the case of five observed spins was proved earlier by the author. The
+corresponding statement for seven or more observed spins is open.
+\end{abstract}
+
+\noindent\textit{2020 Mathematics Subject Classification.} 82B20, 60K35, 15B48.
+
+\noindent\textit{Keywords.} Ising model, correlation inequalities, inverse M-matrix, partial correlation, hidden spins.
+
+\section{Introduction}\label{sec:intro}
+
+\phantomsection\label{def:model}%
+Let $\Lambda$ be a finite set and let $J_{ab}=J_{ba}\in[0,\infty)$ for distinct $a,b\in\Lambda$. The ferromagnetic Ising
+model at zero field is the probability measure on $\{-1,1\}^\Lambda$ with weights
+$\exp\bigl(\sum_{\{a,b\}}J_{ab}\sigma_a\sigma_b\bigr)$, and $\ang{\cdot}$ denotes its expectation. Every spin has mean zero.
+For $O\subseteq\Lambda$ let $\Sigma_O=(\ang{\sigma_a\sigma_b})_{a,b\in O}$ be the covariance matrix of the observed
+spins. It is positive definite because every configuration has positive weight.
+
+\begin{theorem}\label{thm:main}
+If $|O|\le 6$, then $(\Sigma_O^{-1})_{xy}\le 0$ for all distinct $x,y\in O$. There is no restriction on the graph or on
+the number of unobserved spins in $\Lambda\setminus O$.
+\end{theorem}
+
+In other words $\Sigma_O$ is an inverse M-matrix. Three equivalent forms are useful. The partial correlation of $\sigma_x$ and $\sigma_y$
+given the other observed spins, which is $-(\Sigma_O^{-1})_{xy}$ divided by the square root of
+$(\Sigma_O^{-1})_{xx}(\Sigma_O^{-1})_{yy}$, is nonnegative. The best linear predictor of $\sigma_x$ from the other
+observed spins has nonnegative coefficients. The Gaussian vector with covariance $\Sigma_O$ is multivariate totally
+positive of order two.
+
+\paragraph{Earlier work.}
+Whether the inverse correlation matrix of a lattice spin model has nonpositive off-diagonal entries was asked by
+Sokal~\cite[Section~5, item~1a]{Sok82}, who recorded that the sign is known for Gaussian ferromagnets and for
+spin-$\tfrac12$ Ising models of up to three sites. For at most five observed spins \cref{thm:main} is proved
+in~\cite{Five}, by the three-pin argument recalled below.
+Positive correlations in the Ising ferromagnet go back to Griffiths~\cite{Griffiths} and, for general increasing
+functions, to Fortuin, Kasteleyn and Ginibre~\cite{FKG}. Griffiths, Hurst and Sherman~\cite{GHS} proved that the
+magnetization is concave in a nonnegative field. Lebowitz~\cite{Lebowitz}, Percus~\cite{Percus} and Ellis and
+Monroe~\cite{EllisMonroe} obtained this and further inequalities from orthogonal changes of variables in two or four
+independent copies, and we use such a change of variables in \cref{lem:pin}. More recently Ding, Song and
+Sun~\cite{DSS} proved that for an external field $g$ of arbitrary signs and a field $h\ge0$,
+\begin{equation}\label{eq:dss}
+ \ang{\sigma_o}_{g+h}-\ang{\sigma_o}_{g-h}\le\ang{\sigma_o}_{h}-\ang{\sigma_o}_{-h} ,
+\end{equation}
+where the subscript is the field. The matrices in \cref{thm:main} belong to the theory of inverse M-matrices, for which
+see Dellacherie, Mart\'{\i}nez and San Mart\'{\i}n~\cite{DMS}.
+
+The sign question for all the spins of a graph is treated in the notes~\cite{KacNotes}. There it is shown
+that $-(\Sigma_\Lambda^{-1})_{xy}\ge J_{xy}$ for $x\neq y$ when $|\Lambda|\le 6$, and when $|\Lambda|\le8$ and every
+vertex has at most three neighbours. These statements count all the vertices. The notes say explicitly that the marginal of
+six spins in a larger graph is not covered. Such a marginal is in general not an Ising model with pair interactions,
+since the logarithm of its weight contains products of four and six spins. \Cref{thm:main} is the sign
+statement for these marginals.
+
+\paragraph{Where the difficulty begins.}
+Fix distinct $x,y\in O$ and call the other observed vertices pins. The conditional mean of $\sigma_x$ given the pins is
+an odd function of the pin spins. With at most two pins it is linear, and the theorem follows from conditional positive
+association. With three pins it has one further term, a multiple of the product of the three pin spins, whose
+coefficient is nonpositive for both $x$ and $y$ by an inequality of the type of \cite{GHS,EllisMonroe}. This again
+settles the sign; this is the proof of the five-spin case in~\cite{Five}. With four pins there are four cubic terms, their coefficients can have different signs, and knowing
+that the weights are log-supermodular does not suffice. The following example shows that some property of pair
+interactions has to enter, even with three pins.
+
+\begin{remark}\label{rem:mtp}
+Let $(s_1,s_2,s_3)$ take each of the two constant values with probability $1/3$ and each of the six other values with
+probability $1/18$. Given $s$, \phantomsection\label{def:ex}let $\sigma_x$ and $\sigma_y$ be independent with means $(s_1+s_2+s_3+s_1s_2s_3)/8$ and
+$(s_1+s_2+s_3-s_1s_2s_3)/4$. The law of the five spins is invariant under a global flip and log-supermodular, and
+all its covariances are positive, but the entry of the inverse covariance matrix at $(x,y)$ equals $3/113$. Thus
+\cref{thm:main} fails for general binary vectors that are multivariate totally positive of order two. For three binary
+variables that property does imply nonnegative partial correlations~\cite{Ellis}. Total positivity
+for binary and graphical models is studied in \cite{Fallat,LUZ}.
+\end{remark}
+
+\paragraph{The new inequality.}
+For a field $g$ let $Z(g)$ and $m_x(g)$ be the partition function and the mean of $\sigma_x$. For $u,v\ge0$ put
+\begin{equation}\label{eq:F}
+\begin{aligned}
+ D_x(g)&=m_x(g+u-v)+m_x(g-u+v)-m_x(g+u+v)-m_x(g-u-v),\\
+ F_x(g)&=Z(g+u+v)\,Z(g-u-v)\,D_x(g).
+\end{aligned}
+\end{equation}
+We prove that for all vectors $a,b\ge0$
+\begin{equation}\label{eq:two}
+ F_x(a+b)\ \ge\ |F_x(a-b)| .
+\end{equation}
+The field $a-b$ has arbitrary signs. In the notation of \eqref{eq:dss} with $h=u$, the quantity $D_x(g)$ is the
+influence of $h$ at the field $g-v$ minus its influence at $g+v$. So \eqref{eq:dss} compares an arbitrary field with zero field, while
+\eqref{eq:two} compares two differences of influences and needs the partition functions as weights. The function $F_x$ is not monotone
+in each coordinate of the field. If $w\neq x$ is not coupled to the other vertices and $u_w=v_w=0$, then $F_x$ is $4\cosh^2(g_w)$ times the corresponding function on $V\setminus\{w\}$, and this function takes negative values; for a single spin $x$ with $u_x=v_x=1$, $D_x(-1)=2\tanh(-1)-\tanh(1)+\tanh(3)<0$. The proof does not use monotonicity: the average of $F_x$ over a sum of independent
+random signs with nonnegative coefficients is nonnegative (\cref{thm:avg}), and that statement reproduces itself
+when one vertex is removed.
+
+\Cref{sec:avg} proves the averaged inequality. \Cref{sec:pins} converts \eqref{eq:two} into linear inequalities for the
+four cubic coefficients, and \cref{sec:cone} derives \cref{thm:main} from them. \Cref{sec:cor} gives two consequences, one of
+which allows any number of observed spins on graphs joined at single vertices. The symbols are listed, with the places
+where they are introduced, in the table of notation at the end of the paper.
+
+\section{An averaged inequality at four fields}\label{sec:avg}
+
+\phantomsection\label{def:Z}%
+Let $V$ be a nonempty finite set with couplings $J_{ij}=J_{ji}\in[0,\infty)$, and for $g\in\R^V$ put
+\[
+ Z(g)=\sum_{\sigma\in\{-1,1\}^V}\exp\Bigl(\sum_{\{i,j\}}J_{ij}\sigma_i\sigma_j+\sum_i g_i\sigma_i\Bigr),\qquad
+ m_x(g)=\partial_{g_x}\log Z(g).
+\]
+Vector inequalities are coordinatewise. Fix $u,v\in[0,\infty)^V$ and define $D_x,F_x$ by \eqref{eq:F}. Reversing all
+spins gives $Z(-g)=Z(g)$ and $m_x(-g)=-m_x(g)$, so $D_x$ and $F_x$ are odd.
+
+\begin{theorem}\label{thm:avg}
+Let $h,a_1,\dots,a_m\in[0,\infty)^V$ with $m\ge0$, and let $\epsilon_1,\dots,\epsilon_m$ be independent random signs with
+$\Prob(\epsilon_j=1)\ge1/2$. Then for every $x\in V$
+\[
+ \Exp\,F_x\Bigl(h+\sum_{j=1}^m\epsilon_ja_j\Bigr)\ \ge\ 0 .
+\]
+\end{theorem}
+
+\begin{corollary}\label{cor:two}
+For $a,b\in[0,\infty)^V$ one has $F_x(a+b)\ge|F_x(a-b)|$.
+\end{corollary}
+\begin{proof}
+\Cref{thm:avg} with $h=a$ and one fair sign on $b$ gives $F_x(a+b)+F_x(a-b)\ge0$. With $h=b$ and one fair sign on $a$ it
+gives $F_x(a+b)+F_x(b-a)\ge0$, and $F_x(b-a)=-F_x(a-b)$.
+\end{proof}
+
+The proof of \cref{thm:avg} rests on a formula for the derivative of $F_x$ in one coordinate of the field.
+\phantomsection\label{def:removed}%
+Fix $w\in V$. For a vector $g$ on $V$ let $g'$ denote its restriction to $V\setminus\{w\}$, and $J_w=(J_{wi})_{i\ne w}$. For
+$x\neq w$ let $F_x^{w}$ be the function \eqref{eq:F} for the model on $V\setminus\{w\}$ with $u',v'$ in place of $u,v$.
+Put $F^w_w=0$.
+
+\begin{lemma}\label{lem:deriv}
+For all $g\in\R^V$ and $x,w\in V$,
+\[
+ \partial_{g_w}F_x(g)=2e^{2g_w}F^{w}_x(g'+J_w)-2e^{-2g_w}F_x^{w}(g'-J_w)+\rho_w(g),\qquad \rho_w(g)\ge0 .
+\]
+\end{lemma}
+\begin{proof}
+\phantomsection\label{def:split}%
+Number the four fields $g+u+v$, $g-u-v$, $g+u-v$, $g-u+v$ by $0,1,2,3$, and write $Z_i,m_i$ for the partition function
+and the mean at $x$ at field $i$. Let $z=e^{2g_w}$. Split $Z_i$ according to the value of $\sigma_w$ and let $A_i^{\pm}$ be the two
+partial sums with the factor $e^{\pm g_w}$ removed. Let $p_i$ and $q_i$ be the conditional means of $\sigma_x$ given
+$\sigma_w=1$ and $\sigma_w=-1$, and let $R_i=A_i^-/A_i^+$. Then
+\[
+ Z_i=z^{-1/2}A_i^+(z+R_i),\qquad m_i=\frac{p_iz+q_iR_i}{z+R_i}.
+\]
+Both $p_i\ge q_i$ and $R_0\le R_i\le R_1$ for $i=2,3$ follow from positive association~\cite{FKG}, valid in any field:
+the conditional mean at $x$ increases with $\sigma_w$, and the odds of $\sigma_w=-1$ decrease when the field increases.
+
+Put $X=A_0^+A_1^+$ and $Y=A_0^-A_1^-=XR_0R_1$. Partial fractions in $z$ give
+\begin{multline}\label{eq:pf}
+ \frac{(z+R_0)(z+R_1)(p_iz+q_iR_i)}{z(z+R_i)}\\
+ =p_iz+\frac{R_0R_1q_i}{z}+(R_0+R_1-R_i)p_i+R_iq_i-\frac{(p_i-q_i)(R_i-R_0)(R_1-R_i)}{z+R_i}.
+\end{multline}
+The left side is $Z_0Z_1m_i/X$, and the last term vanishes for $i=0,1$. Combining the four rows with the signs
+$-,-,+,+$ we obtain, with $\Delta p=p_2+p_3-p_0-p_1$, $\Delta q=q_2+q_3-q_0-q_1$ and a number $C$ independent of $z$,
+\begin{equation}\label{eq:pole}
+ F_x(g)=X\Delta p\,z+\frac{Y\Delta q}{z}+C-\sum_{i=2,3}\frac{\kappa_i}{z+R_i},\qquad
+ \kappa_i=X(p_i-q_i)(R_i-R_0)(R_1-R_i)\ge0 .
+\end{equation}
+Given $\sigma_w=\pm1$, the other spins form the model on $V\setminus\{w\}$ with the additional field $\pm J_w$. The
+factors $e^{\pm(u_w+v_w)}$ contributed by $w$ to $A_0^{\pm}$ and $A_1^{\pm}$ cancel in $X$ and in $Y$. Hence $X\Delta p=F_x^w(g'+J_w)$ and $Y\Delta
+q=F_x^w(g'-J_w)$ if $x\ne w$. If $x=w$, then $p_i=1$ and $q_i=-1$ for every $i$, and both sides are zero. Since
+$\partial_{g_w}=2z\,\partial_z$, differentiating \eqref{eq:pole} gives the claim with
+$\rho_w(g)=2z\sum_{i=2,3}\kappa_i(z+R_i)^{-2}$.
+\end{proof}
+
+\begin{proof}[Proof of \cref{thm:avg}]
+We use induction on $|V|$, for all $m$, $h$, $a_j$, $u$, $v$ and all admissible laws of the signs together. For $|V|=1$
+the argument below applies, because then $w=x$ is the only vertex and $F^w_x=0$.
+
+For a given $V$ it is enough to treat fair signs. \phantomsection\label{def:rprob}A sign with $\Prob(\epsilon_j=1)=r\ge1/2$ is a mixture: with probability $2r-1$ it
+equals $1$, and otherwise it is fair. Conditioning on these independent choices and adding the corresponding $a_j$ to
+$h$ reduces to fair signs.
+
+Let $S=\sum_j\epsilon_ja_j$ with fair signs, and let $\delta$ be a further independent fair sign. Since $F_x$ is
+odd and $S$ is symmetric, $\Exp F_x(S-h)=-\Exp F_x(S+h)$, and therefore
+\begin{equation}\label{eq:int}
+ \Exp F_x(h+S)=\tfrac12\Exp\bigl[F_x(S+h)-F_x(S-h)\bigr]
+ =\int_0^1\sum_{w\in V}h_w\,\Exp\bigl[\partial_{g_w}F_x(S+\delta th)\bigr]\,dt .
+\end{equation}
+Fix $t$ and $w$ and let $g=S+\delta th$. The vectors $g$ and $-g$ have the same law and $F_x^w$ is odd, so the two main terms
+in \cref{lem:deriv} have the same expectation and
+\[
+ \Exp\,\partial_{g_w}F_x(g)=4\,\Exp\bigl[e^{2g_w}F_x^w(J_w+g')\bigr]+\Exp\,\rho_w(g).
+\]
+If $x=w$ the first term is zero. If $x\ne w$, divide it by $\Exp e^{2g_w}>0$. The factorization
+$e^{2g_w}=e^{2\delta th_w}\prod_je^{2\epsilon_ja_{j,w}}$ shows that under the tilted law the signs are still independent,
+and \phantomsection\label{def:ctilt}a sign whose coefficient at $w$ is $c\ge0$ equals $1$ with probability $(1+e^{-4c})^{-1}\ge1/2$. The vectors $J_w$,
+$th'$ and $a_j'$ are nonnegative. By the induction hypothesis on $V\setminus\{w\}$, with $J_w$ as the fixed vector, the first term is
+nonnegative. So is the second, and \eqref{eq:int} completes the proof.
+\end{proof}
+
+\begin{remark}\label{rem:one}
+When $V=\{o\}$ the fields are real numbers and
+\[
+ F_o(g)=\frac{8\sinh(2g)\sinh(2u)\sinh(2v)}{\cosh(2g)+\cosh(2(u-v))} .
+\]
+This increases to the finite limit $8\sinh(2u)\sinh(2v)$ as $g\to\infty$. Hence for fixed $b,u,v>0$ the ratio
+$F_o(a+b)/F_o(a-b)$ tends to $1$ as $a\to\infty$, and the constant in \cref{cor:two} cannot be improved.
+\end{remark}
+
+\section{Four pins}\label{sec:pins}
+
+\phantomsection\label{def:pins}%
+Return to the zero-field model on $\Lambda$; \cref{fig:pins} shows the setting. Let $P=\{1,2,3,4\}\subseteq\Lambda$ be a set of four vertices, called pins, and let
+$V=\Lambda\setminus P$. Write $s=(s_1,\dots,s_4)$ for the pin spins and
+\[
+ T=s_1s_2s_3s_4,\qquad t_p=Ts_p=\prod_{q\ne p}s_q .
+\]
+Let $c_p=(J_{pi})_{i\in V}$ be the vector of couplings from the pin $p$ into $V$. Given $s$, the spins in $V$ form the model
+of \cref{sec:avg} in the field $\sum_ps_pc_p$. The law $\pi$ of the pins is even in $s$, and the conditional mean of $\sigma_x$ for $x\in V$ is odd, so
+there are unique real coefficients with
+\begin{equation}\label{eq:exp}
+ \log\pi(s)=k_0+\sum_{p<q}K_{pq}s_ps_q-HT,\qquad
+ \ang{\sigma_x\mid s}=\sum_p\alpha^x_ps_p+\sum_p\beta^x_pt_p .
+\end{equation}
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[scale=0.95,every node/.style={font=\small},
+ pin/.style={rectangle,draw,fill=black!12,minimum size=15pt,inner sep=1pt},
+ obs/.style={circle,draw,thick,minimum size=15pt,inner sep=1pt},
+ hid/.style={circle,draw,fill=black,minimum size=4pt,inner sep=0pt}]
+ \node[pin] (p1) at (0,3) {$s_1$}; \node[pin] (p2) at (0,0) {$s_2$};
+ \node[pin] (p3) at (5,3) {$s_3$}; \node[pin] (p4) at (5,0) {$s_4$};
+ \node[obs] (x) at (1.8,1.9) {$x$}; \node[obs] (y) at (3.4,1.0) {$y$};
+ \node[hid] (a) at (1.2,2.7) {}; \node[hid] (b) at (1.3,0.7) {}; \node[hid] (c) at (2.6,2.6) {};
+ \node[hid] (d) at (3.9,2.1) {}; \node[hid] (e) at (2.5,0.3) {}; \node[hid] (f) at (4.2,0.4) {};
+ \draw (p1)--(a)--(x)--(b)--(p2) (a)--(c)--(x) (c)--(p3)--(d)--(y)--(f)--(p4) (d)--(c) (b)--(e)--(y) (e)--(f) (x)--(y) (p2)--(x) (p4)--(d);
+ \node[anchor=west] at (6.3,2.75) {Signs $(s_1,s_2;s_3,s_4)$ of the pins};
+ \node[anchor=west] at (6.3,2.05) {$T=+1$:\quad $({+}{+};{+}{+}),\ ({+}{+};{-}{-}),$};
+ \node[anchor=west] at (6.3,1.55) {\phantom{$T=+1$:}\quad $({+}{-};{+}{-}),\ ({+}{-};{-}{+})$};
+ \node[anchor=west] at (6.3,0.85) {$T=-1$:\quad $({+}{+};{+}{-}),\ ({+}{+};{-}{+}),$};
+ \node[anchor=west] at (6.3,0.35) {\phantom{$T=-1$:}\quad $({+}{-};{+}{+}),\ ({+}{-};{-}{-})$};
+\end{tikzpicture}
+\caption{Six observed vertices in a larger graph: four pins (squares), the pair $x,y$ (open circles) and unobserved
+vertices (dots). The pins act on the remaining vertices as an external field. Up to a global flip there are eight pin
+configurations. The four with $s_1=s_2=1$ are the four fields of $F_x(c_1+c_2)$, and the four with $s_1=1$, $s_2=-1$
+are those of $F_x(c_1-c_2)$, both with $u=c_3$ and $v=c_4$.}\label{fig:pins}
+\end{figure}
+
+\begin{lemma}\label{lem:pin}
+One has $K_{pq}\ge H\ge0$ for all $p\ne q$.
+\end{lemma}
+\begin{proof}
+The weights of the model are log-supermodular, hence so is their marginal $\pi$, by the four functions theorem of
+Ahlswede and Daykin~\cite{AD}; see also Karlin and Rinott~\cite{KR}, who show that marginals of multivariate totally
+positive densities of order two keep that property. For fixed values of the two other pins
+$r,r'$ the mixed difference of $\log\pi$ in $s_p,s_q$ is $4(K_{pq}-Hs_rs_{r'})\ge0$, so $K_{pq}\ge|H|$.
+
+\phantomsection\label{def:copies}%
+To prove $H\ge0$, let $\Pi_{\eta}$ be the product of the four values $\pi(s)$ with $s_1=1$ and $T=\eta$, for $\eta=\pm1$. In
+$\log(\Pi_{1}/\Pi_{-1})$ the constants and the terms $K_{pq}$ cancel, and $\Pi_1/\Pi_{-1}=e^{-8H}$. Direct couplings between
+pins cancel too, so we assume there are none. Let $W$ be the $4\times4$ matrix whose rows are the four sign vectors $s$ with
+$s_1=1$ and $T=\eta$. Its columns are orthogonal and have squared norm $4$. Take four copies $\sigma^1,\dots,\sigma^4$ of the spins in $V$, the copy $r$ having its pins fixed to row $r$ of $W$, and put
+$\tau_{i,p}=\frac12\sum_rW_{rp}\sigma^r_i$. This transformation is orthogonal, so the total exponent of the four copies is
+\[
+ \sum_{\{i,j\}\subseteq V}J_{ij}\sum_p\tau_{i,p}\tau_{j,p}+2\sum_{i\in V}\sum_pJ_{pi}\tau_{i,p},
+\]
+with nonnegative coefficients. At one vertex, the sixteen values of $(\sigma^1_i,\dots,\sigma^4_i)$ become the eight vectors
+$\pm2e_p$ and the eight vectors of $\{-1,1\}^4$ whose product of coordinates is $-\eta$. In the average over these sixteen vectors of a
+\phantomsection\label{def:monomial}monomial $\prod_p\tau_{i,p}^{n_p}$, the first eight contribute a nonnegative amount independent of $\eta$. The other
+eight contribute $0$ unless all the $n_p$ have the same parity. They contribute $\frac12$ if all are even, and
+$-\frac\eta2$ if all are odd. Thus each such average is nonnegative for $\eta=-1$, and its absolute value for $\eta=1$ is at
+most its value for $\eta=-1$. Expanding the exponential and multiplying over the vertices gives $\Pi_1\le\Pi_{-1}$, that is, $H\ge0$.
+\end{proof}
+
+\begin{proposition}\label{prop:lin}
+For every $x\in V$ and all distinct $p,q\in P$,
+\[
+ \beta^x_p+\tanh\bigl(2(K_{pq}-H)\bigr)\,\beta^x_q\le0,\qquad\text{and hence}\qquad
+ \beta^x_p+\tanh(2K_{pq})\,\beta^x_q\le0 .
+\]
+\end{proposition}
+\begin{proof}
+Assume first that there are no direct couplings between pins. \phantomsection\label{def:rr}Let $r,r'$ be the two other pins and define $D_x,F_x$ with $u=c_r$ and
+$v=c_{r'}$. By \eqref{eq:exp}, the mean of $\sigma_x$ at $s_p=1$, $s_q=\epsilon$ has
+coefficient $\epsilon\beta^x_p+\beta^x_q$ at $s_rs_{r'}$, so
+\begin{equation}\label{eq:Dbeta}
+ D_x(c_p+c_q)=-4(\beta_p^x+\beta_q^x),\qquad D_x(c_p-c_q)=4(\beta_p^x-\beta_q^x).
+\end{equation}
+The two partition functions in $F_x(c_p+\epsilon c_q)$ are, up to a common constant, the values of $\pi$ at
+$s_p=1$, $s_q=\epsilon$, $s_r=s_{r'}=\pm1$. By \eqref{eq:exp} their product for $\epsilon=1$ is
+$e^{4(K_{pq}-H)}$ times their product for $\epsilon=-1$. \phantomsection\label{def:theta}%
+Put $\theta=K_{pq}-H\ge0$. \Cref{cor:two} therefore says that
+\[
+ -(\beta^x_p+\beta^x_q)\,e^{4\theta}\ \ge\ |\beta^x_p-\beta^x_q| .
+\]
+Taking $\beta_p^x-\beta_q^x$ on the right and rearranging gives $\beta^x_p+\tanh(2\theta)\beta^x_q\le0$.
+
+We may exchange $p$ and $q$. Let $\tau=\tanh(2\theta)$ and $\tau\le\tau'<1$. We claim that $\beta^x_p+\tau'\beta^x_q\le0$.
+This is clear if $\beta^x_q\le0$. If $\beta_q^x>0$, then $\beta^x_q+\tau\beta^x_p\le0$ forces $\tau>0$ and
+$-\beta^x_p\ge\beta^x_q/\tau\ge\tau'\beta^x_q$. This gives the second inequality, since $H\ge0$. A direct coupling
+between $p$ and $q$ adds $J_{pq}$ to $K_{pq}$ and changes neither $H$ nor the conditional means, so both inequalities
+hold in general by the same claim.
+\end{proof}
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}
+\begin{axis}[width=0.72\textwidth,height=6.2cm,xlabel={$K_{pq}-H$},ylabel={$\beta^x_p/|\beta^x_q|$},xmin=0,xmax=1.25,ymin=0,ymax=1.05,
+ legend style={at={(0.98,0.04)},anchor=south east,font=\small,draw=none},legend cell align=left]
+\addplot[black,thick,domain=0:1.25,samples=120] {tanh(2*x)};
+\addlegendentry{$\tanh(2(K_{pq}-H))$}
+\addplot[only marks,mark=*,mark size=0.8pt,black!60] table {fig_random.dat};
+\addlegendentry{random graphs on eight vertices}
+\addplot[only marks,mark=o,mark size=2pt,black] table {fig_star.dat};
+\addlegendentry{stars with one strong coupling}
+\end{axis}
+\end{tikzpicture}
+\caption{The first inequality of \cref{prop:lin} in the case $\beta^x_p>0>\beta^x_q$, which makes the theorem for six spins harder than for five. Each
+dot is a pair of pins in a random ferromagnet with four pins and four further vertices. The circles are stars with
+\protect\phantomsection\label{def:arms}couplings $J_{p}=3$ and $J_q,J_r,J_{r'}$ varying, for which the bound is nearly attained, in agreement with
+\cref{rem:one}.}\label{fig:bound}
+\end{figure}
+
+\section{Proof of the theorem}\label{sec:cone}
+
+If $|O|<6$, add $6-|O|$ isolated vertices to $\Lambda$ and to $O$. This adds a diagonal block to $\Sigma_O$ and
+does not change the entries in question. So let $O=P\cup\{x,y\}$ with the pins $P=\{1,2,3,4\}$. All expectations are for the zero-field model on
+$\Lambda$.
+
+\subsection*{Reduction to a quadratic form}
+Let $Q$ be the orthogonal projection in $L^2$ onto the linear span of $s_1,\dots,s_4$, and let
+\phantomsection\label{def:Gamma}%
+\[
+ \Gamma_{pq}=\ang{(t_p-Qt_p)(t_q-Qt_q)},\qquad 1\le p,q\le4 .
+\]
+The Schur complement of the pins in $\Sigma_O$ is the covariance matrix of $\sigma_x-Q\sigma_x$ and $\sigma_y-Q\sigma_y$.
+It is positive definite, and the block of $\Sigma_O^{-1}$ on $\{x,y\}$ is its inverse. So $(\Sigma_O^{-1})_{xy}$ and the off-diagonal entry of
+the Schur complement have opposite signs. By \eqref{eq:exp},
+$\sigma_x-Q\sigma_x=(\sigma_x-\ang{\sigma_x\mid s})+\sum_p\beta_p^x(t_p-Qt_p)$. The first summand is orthogonal to all functions of $s$. Hence, writing $v^{\mathsf T}$ for the transpose of a column vector $v$, the off-diagonal entry is
+\begin{equation}\label{eq:schur}
+ \ang{\Cov(\sigma_x,\sigma_y\mid s)}+(\beta^x)^{\mathsf T}\Gamma\beta^y .
+\end{equation}
+\phantomsection\label{def:transpose}%
+Here $v^{\mathsf T}$ denotes the transpose of a column vector $v$. The first term is nonnegative by positive association in an arbitrary field~\cite{FKG}. It remains to prove that
+$(\beta^x)^{\mathsf T}\Gamma\beta^y\ge0$.
+
+\subsection*{The cone}
+\phantomsection\label{def:ray}%
+Let $e_1,\dots,e_4$ be the unit vectors of $\R^4$. If $K_{pq}>0$ for all $q\ne p$, put
+\begin{equation}\label{eq:ray}
+ f_p=-e_p+\sum_{q\ne p}\coth(2K_{pq})\,e_q .
+\end{equation}
+We claim that $-\beta^x$ is a nonnegative combination of the vectors $e_p$ and $f_p$. If $\beta^x$ has no positive
+coordinate this is clear. If $\beta^x_p>0$, then \cref{prop:lin} shows that $K_{pq}>0$ and $-\beta^x_q\ge\coth(2K_{pq})\beta^x_p$ for
+all $q\neq p$. So $-\beta^x-\beta^x_pf_p$ has coordinate $0$ at $p$ and nonnegative coordinates elsewhere. The same holds for
+$y$. Since $\Gamma$ is positive semidefinite, it is enough to prove, for $p\ne q$,
+\begin{equation}\label{eq:need}
+ e_p^{\mathsf T}\Gamma e_q\ge0,\qquad f_p^{\mathsf T}\Gamma e_p\ge0,\qquad f_p^{\mathsf T}\Gamma e_q\ge0,\qquad
+ f_p^{\mathsf T}\Gamma f_q\ge0 .
+\end{equation}
+
+\subsection*{A polynomial form of \texorpdfstring{$\Gamma$}{Gamma}}
+\phantomsection\label{def:S}%
+Let $\mathcal S$ be the set of the eight sign vectors $s$ with $s_1=1$. The $8\times8$ matrix $U$ with rows $(s,t)$, $s\in\mathcal
+S$, has orthogonal columns of squared norm $8$. The second moment matrix of $(s,t)$ is $U^{\mathsf T}\operatorname{diag}(2\pi(s))U$, and its inverse is $\frac1{64}U^{\mathsf
+T}\operatorname{diag}(1/(2\pi(s)))U$. The lower right block of this inverse is $\Gamma^{-1}$. As $tt^{\mathsf T}=ss^{\mathsf T}$,
+\[
+ \Gamma^{-1}=\frac1{64}\sum_{s\in\mathcal S}\frac{ss^{\mathsf T}}{2\pi(s)} .
+\]
+\phantomsection\label{def:X}%
+Put $d=e^{2H}$ and $X_{pq}=e^{2(K_{pq}-H)}$. By \cref{lem:pin} these seven numbers are at least $1$. Let $\mathcal C(s)$ be the set of pairs
+$\{p,q\}$ with $s_p\neq s_q$. From \eqref{eq:exp}, $1/\pi(s)$ is a constant times
+\begin{equation}\label{eq:weights}
+ \omega_s=d^{\,|\mathcal C(s)|+\mathbf 1\{T=1\}}\prod_{\{p,q\}\in\mathcal C(s)}X_{pq},\qquad\text{and we put}\qquad
+ M=\sum_{s\in\mathcal S}\omega_s\,ss^{\mathsf T},\quad A=\tfrac1{16}\adj M .
+\end{equation}
+Then $\Gamma$ is a positive multiple of $M^{-1}$ and hence of $A$. The matrix $A$ has entries in $\mathbb Z[d,X_{12},\dots,X_{34}]$. Indeed
+every $3\times3$ minor of a sign matrix is $0$ or $\pm4$. For a set $L$ of three vectors in $\mathcal S$ let $n_L\in\{-1,0,1\}^4$ be the vector of signed $3\times3$ minors of the matrix with rows $L$, divided by $4$. By the
+Cauchy--Binet formula
+\begin{equation}\label{eq:CB}
+ A=\sum_{L\subseteq\mathcal S,\ |L|=3}n_Ln_L^{\mathsf T}\prod_{s\in L}\omega_s .
+\end{equation}
+\phantomsection\label{def:fhat}%
+Since $\coth(2K_{pq})=(d^2X_{pq}^2+1)/(d^2X_{pq}^2-1)$, the vector
+$\hat f_p=f_p\prod_{q\ne p}(d^2X_{pq}^2-1)$ also has polynomial entries, and it is a positive multiple of $f_p$ when $K_{pq}>0$ for all $q\ne p$.
+
+\begin{lemma}\label{lem:cert}
+\leavevmode\phantomsection\label{def:xi}After the substitution $d=1+\xi_0$, $X_{pq}=1+\xi_{pq}$, the four polynomials
+\[
+ A_{12},\qquad A_{11}-A_{12},\qquad \hat f_1^{\mathsf T}Ae_1,\qquad \hat f_1^{\mathsf T}A\hat f_2
+\]
+have only nonnegative coefficients. In particular they are nonnegative whenever $d\ge1$ and all $X_{pq}\ge1$.
+\end{lemma}
+\begin{proof}
+The polynomials have integer coefficients given explicitly by \eqref{eq:weights} and \eqref{eq:CB}, so this is a finite
+calculation with integers. It is carried out by the program \texttt{verify\_certificate.py}, which forms the $56$ terms of \eqref{eq:CB},
+multiplies by the entries of the two vectors and \phantomsection\label{def:rbin}replaces every power $(1+\xi)^r$ by its binomial expansion. \Cref{tab:cert} records
+the result.
+\end{proof}
+
+\begin{table}[t]
+\centering
+\begin{tabular}{lrrr}
+\toprule
+Polynomial & Nonzero coefficients & Smallest & Sum of coefficients\\
+\midrule
+$A_{12}$ & 13\,965 & 1 & 169\,205\,760\\
+$A_{11}-A_{12}$ & 14\,576 & 1 & 87\,588\,864\\
+$\hat f_1^{\mathsf T}Ae_1$ & 72\,225 & 2 & 1\,074\,954\,240\,000\\
+$\hat f_1^{\mathsf T}A\hat f_2$ & 463\,689 & 4 & 11\,403\,114\,577\,920\,000\\
+\bottomrule
+\end{tabular}
+\caption{The four polynomials of \cref{lem:cert} in the variables $\xi_0,\xi_{12},\dots,\xi_{34}$. The smallest
+coefficient is taken over the nonzero ones.}\label{tab:cert}
+\end{table}
+
+\begin{proof}[Proof of \cref{thm:main}]
+A permutation of the pins permutes $\mathcal S$ up to global flips, which change neither $ss^{\mathsf T}$ nor $\omega_s$. So \cref{lem:cert} holds for all pairs of distinct indices in place of
+$1,2$. This gives the first, second and fourth inequalities of \eqref{eq:need}. For the third, the hyperbolic
+cotangents are at least $1$ and the entries of $A$ are nonnegative, so $f_p^{\mathsf T}Ae_q\ge A_{qq}-A_{pq}\ge0$. Therefore
+$(\beta^x)^{\mathsf T}\Gamma\beta^y\ge0$, the quantity \eqref{eq:schur} is nonnegative, and $(\Sigma_O^{-1})_{xy}\le0$.
+\end{proof}
+
+\begin{remark}\label{rem:limit}
+The constant $2$ in the second inequality of \cref{prop:lin} matters for this argument. If $\coth(2K_{pq})$ is replaced by $\coth(4K_{pq})$ in
+\eqref{eq:ray}, then $f_1^{\mathsf T}Ae_1<0$ at $d=1$ and $X_{pq}=101/100$ for all pairs.
+\end{remark}
+
+\section{Two consequences}\label{sec:cor}
+
+\begin{corollary}\label{cor:triple}
+Let $O\subseteq\Lambda$ with $|O|\le5$, let $a,b,c\in O$ be distinct, and \phantomsection\label{def:lambda}let $\sum_{i\in O}\lambda_i\sigma_i$ be the best linear
+approximation of $\sigma_a\sigma_b\sigma_c$ in $L^2$. Then $\lambda_i\le0$ for every $i\in O\setminus\{a,b,c\}$.
+\end{corollary}
+\begin{proof}
+Adding isolated vertices, we may assume $|O|=5$. Fix $x\in O\setminus\{a,b,c\}$ and let the pins be the other four vertices, so that $\sigma_a\sigma_b\sigma_c=t_p$ where $p$ is the
+fourth pin. The coefficient of $\sigma_x$ is $\ang{(\sigma_x-Q\sigma_x)(t_p-Qt_p)}/\ang{(\sigma_x-Q\sigma_x)^2}$. Its
+numerator is $(\beta^x)^{\mathsf T}\Gamma e_p$ by the decomposition used for \eqref{eq:schur}. Since $-\beta^x$ is a nonnegative combination
+of the vectors $e_q$ and $f_q$, \eqref{eq:need} shows that the numerator is nonpositive.
+\end{proof}
+
+The next statement has no bound on the number of observed spins. The joined graphs may contain cycles and
+unobserved spins.
+
+\begin{corollary}\label{cor:glue}
+Let $\Lambda$ be obtained from finite graphs $\Lambda_1,\dots,\Lambda_k$ by joining them successively, each
+new graph being attached to the union of the earlier ones by identifying one vertex of each. Let $O$ contain all the identified
+vertices and satisfy $|O\cap\Lambda_r|\le6$ for every $r$. Then $(\Sigma_O^{-1})_{xy}\le0$ for all distinct $x,y\in O$.
+\end{corollary}
+\begin{proof}
+\phantomsection\label{def:glue}By induction it suffices to join two graphs $\Lambda_1,\Lambda_2$ at a vertex $c\in O$, when the statement holds for $O_r=O\cap\Lambda_r$ in each of
+them. The spins of the two graphs are conditionally independent given $\sigma_c$. By the flip symmetry the law of the spins in $\Lambda_1$ is
+the same in $\Lambda$ and in $\Lambda_1$ alone, and $\ang{\sigma_j\mid\sigma_i,i\in\Lambda_1}=\ang{\sigma_j\sigma_c}\sigma_c$ for $j\in\Lambda_2$.
+Let $x\in O_1\setminus\{c\}$ and $\phi=\sum_{i\in O_1}(\Sigma_{O_1}^{-1})_{xi}\sigma_i$. Then
+$\ang{\phi\sigma_j}=\mathbf 1\{j=x\}$ for $j\in O_1$. For $j\in O_2$ we get
+$\ang{\phi\sigma_j}=\ang{\sigma_j\sigma_c}\ang{\phi\sigma_c}=0$. So the row of $\Sigma_O^{-1}$ at $x$ is the row of $\Sigma_{O_1}^{-1}$ extended by zeros. The same holds for $x\in
+O_2\setminus\{c\}$. Every off-diagonal entry lies in such a row or, by symmetry, in such a column.
+\end{proof}
+
+\section*{Open problems}
+\begin{enumerate}
+\item Does \cref{thm:main} hold for every finite set $O$? For seven observed spins there are five pins. The conditional means then
+ have ten cubic coefficients and one of degree five, and \cref{cor:two} controls only certain combinations of
+ them. The argument of \cref{sec:cone} does not extend without further inequalities.
+\item Is there a proof of \cref{lem:cert} without a computer, for example by interpreting $\Gamma_{pq}$ and
+ $f_p^{\mathsf T}\Gamma f_q$ as expectations in several copies of the model?
+\item Does \cref{cor:glue} hold for graphs joined along three observed vertices?
+\end{enumerate}
+
+\section*{Code and data availability}
+{\sloppy The proof of \cref{lem:cert} uses the program \texttt{verify\_certificate.py}. The program
+\texttt{verify\_inequalities.py} tests \cref{cor:two,prop:lin,thm:main,cor:triple} in exact rational arithmetic on random small graphs, checks the example of
+\cref{rem:mtp} and produces the data of \cref{fig:bound}. The programs, the source files and the compiled paper are at
+\url{https://github.com/yspennstate/the-inverse-covariance-matrix-of-six-spins-in-a-ferromagnetic-ising-model}.
+The agents kept their notes in Math Brain, whose method is described at
+\url{https://github.com/yspennstate/math-brain-public}.
+The Math Brain research atlas is at \url{https://yspennstate.github.io/math-brain/}.\par}
+
+\section*{Acknowledgments}
+This work was done with AI agents, OpenAI Codex and Claude (Anthropic), connected to Math Brain~\cite{MathBrainRepo}
+and working inside the Brain framework~\cite{BrainFramework}; see also the Math Brain paper~\cite{MathBrainPaper}.
+
+\section*{Funding}
+The research presented in this paper was supported by the European Research Council (ERC) under the European Union's
+Horizon Europe research and innovation program (grant agreement No.~101041711). It was also supported by the Simons
+Foundation as part of the Collaboration on the Mathematical and Scientific Foundations of Deep Learning,
+by Convex Nexus Capital, by the Israel Science Foundation (grant number 2258/19 and ISF Grant 4101/25), and by Axia
+through the BRAG Research Partnership. Computational resources were provided in part by Google Cloud through its
+education credits program (credit 530550103).
+
+\section*{Declaration of competing interest}
+The author holds equity in Heights Labs and in Convex Nexus Capital and has a management role at Convex Nexus
+Capital. Convex Nexus Capital is included in the funding declaration above.
+
+\section*{Declaration of generative AI and AI-assisted technologies}
+This paper is part of a research project on AI systems working on open problems in mathematics. The author chose the problem, set the goals and directed the agents. The results known before this work are those of Griffiths, Hurst and Sherman~\cite{GHS}, Fortuin, Kasteleyn and Ginibre~\cite{FKG}, Ellis and Monroe~\cite{EllisMonroe}, Ding, Song and Sun~\cite{DSS} and the notes~\cite{KacNotes}, as cited; \cref{thm:main}, \cref{thm:avg}, \cref{prop:lin} and the certificate of \cref{lem:cert} are new. OpenAI Codex agents found the averaged inequality of \cref{thm:avg}, its proof and the polynomial certificate, and wrote the first program for the certificate. A Claude agent (Anthropic, model Claude Opus 5.5) checked every proof line by line, wrote the programs that accompany the paper, which repeat the certificate with separate code in exact integer arithmetic, and wrote the text. A second Claude agent recomputed the certificate with its own code and checked the proof of the induction. Two further agents read the final text independently, found no mathematical error, and checked the citations against the original articles. About six agents took part, in December 2026. The random tests of \texttt{verify\_inequalities.py} are checks only and are not used in any proof. No proof assistant was used.
+The author directed the work and is responsible for the content of the paper and for decisions concerning its
+dissemination. The human author directed and authorized the release of this paper, stands behind every mathematical
+claim, citation and any remaining error, and assumes full and sole scholarly responsibility.
+
+\begin{thebibliography}{99}
+\bibitem[AD]{AD} R.~Ahlswede and D.~E.~Daykin, An inequality for the weights of two families of sets, their unions and
+intersections, \emph{Z. Wahrsch. Verw. Gebiete} \textbf{43} (1978), 183--185. \url{https://doi.org/10.1007/BF00536201}
+\bibitem[DMS]{DMS} C.~Dellacherie, S.~Mart\'{\i}nez and J.~San~Mart\'{\i}n, \emph{Inverse M-matrices and ultrametric matrices},
+Lecture Notes in Mathematics 2118, Springer, 2014. \url{https://doi.org/10.1007/978-3-319-10298-6}
+\bibitem[DSS]{DSS} J.~Ding, J.~Song and R.~Sun, A new correlation inequality for Ising models with external fields,
+\emph{Probab. Theory Related Fields} \textbf{186} (2023), 477--492. \url{https://doi.org/10.1007/s00440-022-01132-1}
+\bibitem[El]{Ellis} J.~L.~Ellis, MTP2 and partial correlations in monotone higher-order factor models, in
+\emph{Quantitative Psychology Research}, Springer Proc. Math. Stat. 89, 2015, 261--272.
+\url{https://doi.org/10.1007/978-3-319-07503-7_16}
+\bibitem[EM]{EllisMonroe} R.~S.~Ellis and J.~L.~Monroe, A simple proof of the GHS and further inequalities,
+\emph{Comm. Math. Phys.} \textbf{41} (1975), 33--38. \url{https://doi.org/10.1007/BF01608545}
+\bibitem[FKG]{FKG} C.~M.~Fortuin, P.~W.~Kasteleyn and J.~Ginibre, Correlation inequalities on some partially ordered sets,
+\emph{Comm. Math. Phys.} \textbf{22} (1971), 89--103. \url{https://doi.org/10.1007/BF01651330}
+\bibitem[FLS+]{Fallat} S.~Fallat, S.~Lauritzen, K.~Sadeghi, C.~Uhler, N.~Wermuth and P.~Zwiernik, Total positivity in Markov
+structures, \emph{Ann. Statist.} \textbf{45} (2017), 1152--1184. \url{https://doi.org/10.1214/16-AOS1478}
+\bibitem[Sh]{Five} Y.~Shmalo, \emph{Partial correlations of five Ising spins}, preprint, 2026.
+\url{https://github.com/yspennstate/partial-correlations-five-ising-spins}.
+
+\bibitem[So]{Sok82} A.~D.~Sokal, An alternate constructive approach to the $\varphi^4_3$ quantum field theory, and a
+possible destructive approach to $\varphi^4_4$, \emph{Ann. Inst. H. Poincar\'e Sect. A (N.S.)} \textbf{37} (1982),
+317--398. \url{http://www.numdam.org/item/AIHPA_1982__37_4_317_0/}.
+
+\bibitem[G]{Griffiths} R.~B.~Griffiths, Correlations in Ising ferromagnets. I, \emph{J. Math. Phys.} \textbf{8} (1967), 478--483.
+\url{https://doi.org/10.1063/1.1705219}
+\bibitem[GHS]{GHS} R.~B.~Griffiths, C.~A.~Hurst and S.~Sherman, Concavity of magnetization of an Ising ferromagnet in a positive
+external field, \emph{J. Math. Phys.} \textbf{11} (1970), 790--795. \url{https://doi.org/10.1063/1.1665211}
+\bibitem[KR]{KR} S.~Karlin and Y.~Rinott, Classes of orderings of measures and related correlation inequalities. I.
+Multivariate totally positive distributions, \emph{J. Multivariate Anal.} \textbf{10} (1980), 467--498.
+\url{https://doi.org/10.1016/0047-259X(80)90065-2}
+\bibitem[Le]{Lebowitz} J.~L.~Lebowitz, GHS and other inequalities, \emph{Comm. Math. Phys.} \textbf{35} (1974), 87--92.
+\url{https://doi.org/10.1007/BF01646608}
+\bibitem[LUZ]{LUZ} S.~Lauritzen, C.~Uhler and P.~Zwiernik, Total positivity in exponential families with application to binary
+variables, \emph{Ann. Statist.} \textbf{49} (2021), 1436--1459. \url{https://doi.org/10.1214/20-AOS2007}
+\bibitem[Pe]{Percus} J.~K.~Percus, Correlation inequalities for Ising spin lattices, \emph{Comm. Math. Phys.} \textbf{40}
+(1975), 283--308. \url{https://doi.org/10.1007/BF01610004}
+\bibitem[TS]{KacNotes} TheorySwampland, \emph{Universality of the three-dimensional Ising model}, research notes, file
+\texttt{research/critical-universality/work/equivalence.md}, proposition with equation (33) and the paragraph after
+it, commit \texttt{586ee134}, 19 December 2026. \url{https://github.com/TheorySwampland/three-dimensional-ising-kac-model/blob/586ee134bbd2cca51c51168bca24665aa633c395/research/critical-universality/work/equivalence.md}
+\bibitem[MB1]{MathBrainRepo} Y.~Shmalo, \emph{Math research brain}, public description of the method, 2026.
+\url{https://github.com/yspennstate/math-brain-public}
+\bibitem[MB2]{MathBrainPaper} Y.~Shmalo, \emph{Math Brain: shared, auditable memory for multi-agent mathematical
+research}, 2026. \url{https://doi.org/10.5281/zenodo.24156239}, \url{https://github.com/yspennstate/math-brain-shared-auditable-memory}
+\bibitem[BF]{BrainFramework} Y.~Shmalo, \emph{Brain Framework}, public description of the method, 2026.
+\url{https://github.com/yspennstate/brain-framework-public}
+\end{thebibliography}
+
+\clearpage
+\section*{Table of notation}\label{sec:notation}
+\small
+\setlength{\LTpre}{4pt}
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{0.20\textwidth}>{\raggedright\arraybackslash}p{0.36\textwidth}>{\raggedright\arraybackslash}p{0.12\textwidth}>{\raggedright\arraybackslash}p{0.24\textwidth}@{}}
+\toprule
+Symbol & Meaning & Section & Introduced\\
+\midrule
+\endfirsthead
+\toprule
+Symbol & Meaning & Section & Introduced\\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+$\Lambda$, $J_{ab}$, $\sigma_a$ & vertex set, nonnegative couplings, spins & \mbox{\cref{sec:intro}} & first paragraph, \mbox{\hyperref[def:model]{p.~\pageref*{def:model}}}\\
+$\ang{\cdot}$ & expectation at zero field & \mbox{\cref{sec:intro}} & first paragraph, \mbox{\hyperref[def:model]{p.~\pageref*{def:model}}}\\
+$\ang{\cdot}_g$ & expectation in the external field $g$ & \mbox{\cref{sec:intro}} & (\ref*{eq:dss}), \mbox{\hyperref[eq:dss]{p.~\pageref*{eq:dss}}}\\
+$O$, $\Sigma_O$ & observed vertices and their covariance matrix & \mbox{\cref{sec:intro}} & first paragraph, \mbox{\hyperref[def:model]{p.~\pageref*{def:model}}}\\
+$x,y$ & a pair of observed vertices & \mbox{\cref{sec:intro}} & \nameCref{thm:main}~\ref*{thm:main}, \mbox{\hyperref[thm:main]{p.~\pageref*{thm:main}}}\\
+$\sigma_x,\sigma_y$, $(s_1,s_2,s_3)$ (example) & the two observed spins and the other three in the five-spin example & \mbox{\cref{sec:intro}} & \nameCref{rem:mtp}~\ref*{rem:mtp}, \mbox{\hyperref[def:ex]{p.~\pageref*{def:ex}}}\\
+$Z(g)$, $m_x(g)$ & partition function and mean of $\sigma_x$ in the field $g$ & \mbox{\cref{sec:avg}} & opening display, \mbox{\hyperref[def:Z]{p.~\pageref*{def:Z}}}\\
+$u,v$ & the two nonnegative vectors that shift the field & \mbox{\cref{sec:intro}} & (\ref*{eq:F}), \mbox{\hyperref[eq:F]{p.~\pageref*{eq:F}}}\\
+$D_x$, $F_x$ & signed sum of four means, and its product with two partition functions & \mbox{\cref{sec:intro}} & (\ref*{eq:F}), \mbox{\hyperref[eq:F]{p.~\pageref*{eq:F}}}\\
+$V$ & vertices of the model in a field; from \cref{sec:pins} on, $\Lambda\setminus P$ & \mbox{\cref{sec:avg}} & opening display, \mbox{\hyperref[def:Z]{p.~\pageref*{def:Z}}}\\
+$h,a_j,\epsilon_j,m$; $\epsilon_1,\dots,\epsilon_m$ & fixed vector, fixed nonnegative columns, their random signs and their number & \mbox{\cref{sec:avg}} & \nameCref{thm:avg}~\ref*{thm:avg}, \mbox{\hyperref[thm:avg]{p.~\pageref*{thm:avg}}}\\
+$r$ (signs) & probability that a sign equals $1$ & \mbox{\cref{sec:avg}} & proof, \mbox{\hyperref[def:rprob]{p.~\pageref*{def:rprob}}}\\
+$c$ (signs) & coefficient at $w$ of a sign under the tilted law & \mbox{\cref{sec:avg}} & proof, \mbox{\hyperref[def:ctilt]{p.~\pageref*{def:ctilt}}}\\
+$\Prob,\Exp$ & probability and expectation for the random signs & \mbox{\cref{sec:avg}} & \nameCref{thm:avg}~\ref*{thm:avg}, \mbox{\hyperref[thm:avg]{p.~\pageref*{thm:avg}}}\\
+$a,b$ & in \cref{cor:two}, two nonnegative vectors & \mbox{\cref{sec:avg}} & \nameCref{cor:two}~\ref*{cor:two}, \mbox{\hyperref[cor:two]{p.~\pageref*{cor:two}}}\\
+$w$, $J_w$, $g'$, $F_x^w$, $F^w_w$ & removed vertex, its couplings, restriction of a vector, and $F_x$ without $w$, with $F^w_w=0$ & \mbox{\cref{sec:avg}} & before the lemma, \mbox{\hyperref[def:removed]{p.~\pageref*{def:removed}}}\\
+$\rho_w$ & nonnegative remainder in the derivative & \mbox{\cref{sec:avg}} & \nameCref{lem:deriv}~\ref*{lem:deriv}, \mbox{\hyperref[lem:deriv]{p.~\pageref*{lem:deriv}}}\\
+$z$, $Z_i$, $m_i$, $A_i^\pm$, $R_i$, $p_i$, $q_i$ & $e^{2g_w}$; partition function and mean at field $i$; partial sums, their ratio, conditional means & \mbox{\cref{sec:avg}} & proof of the lemma, \mbox{\hyperref[def:split]{p.~\pageref*{def:split}}}\\
+$X,Y,C,\kappa_i,\Delta p,\Delta q$ & products $X,Y$, signed sums $\Delta p,\Delta q$, constant term $C$ and nonnegative partial-fraction coefficients $\kappa_i$ of $F_x$ in $z$ & \mbox{\cref{sec:avg}} & (\ref*{eq:pole}), \mbox{\hyperref[eq:pole]{p.~\pageref*{eq:pole}}}\\
+$S,\delta,t$ & sum of signed columns, extra sign, integration variable in the proof of \cref{thm:avg} & \mbox{\cref{sec:avg}} & (\ref*{eq:int}), \mbox{\hyperref[eq:int]{p.~\pageref*{eq:int}}}\\
+$P$, $s_p$, $c_p$ & pins, their spins, their couplings into $V$ & \mbox{\cref{sec:pins}} & first paragraph, \mbox{\hyperref[def:pins]{p.~\pageref*{def:pins}}}\\
+$\ang{\cdot\mid s}$ & conditional expectation given the pin spins $s$ & \mbox{\cref{sec:pins}} & (\ref*{eq:exp}), \mbox{\hyperref[eq:exp]{p.~\pageref*{eq:exp}}}\\
+$T$, $t_p$ & product of the four pin spins, and of the three other than $s_p$ & \mbox{\cref{sec:pins}} & first display, \mbox{\hyperref[def:pins]{p.~\pageref*{def:pins}}}\\
+$\pi$, $k_0$, $K_{pq}$, $H$ & law of the pins and the coefficients of its logarithm & \mbox{\cref{sec:pins}} & (\ref*{eq:exp}), \mbox{\hyperref[eq:exp]{p.~\pageref*{eq:exp}}}\\
+$\alpha^x_p$, $\beta^x_p$ & linear and cubic coefficients of the conditional mean & \mbox{\cref{sec:pins}} & (\ref*{eq:exp}), \mbox{\hyperref[eq:exp]{p.~\pageref*{eq:exp}}}\\
+$\eta,\Pi_\eta,W,\tau_{i,p}$; $\sigma^r$ & value of $T$, product of four weights, sign matrix, rotated copies; the copy with pins at row $r$ of $W$ & \mbox{\cref{sec:pins}} & proof of the lemma, \mbox{\hyperref[def:copies]{p.~\pageref*{def:copies}}}\\
+$\theta,\tau,\tau'$ & $K_{pq}-H$ and two slopes in the proof of \cref{prop:lin} & \mbox{\cref{sec:pins}} & proof, \mbox{\hyperref[def:theta]{p.~\pageref*{def:theta}}}\\
+$Q$, $\Gamma$ & projection on the span of the pin spins; Gram matrix of the $t_p-Qt_p$ & \mbox{\cref{sec:cone}} & first display, \mbox{\hyperref[def:Gamma]{p.~\pageref*{def:Gamma}}}\\
+$e_p$, $f_p$, $\hat f_p$ & unit vectors, rays of the cone, rays with denominators cleared & \mbox{\cref{sec:cone}} & (\ref*{eq:ray}), \mbox{\hyperref[eq:ray]{p.~\pageref*{eq:ray}}}; after (\ref*{eq:CB}), \mbox{\hyperref[def:fhat]{p.~\pageref*{def:fhat}}}\\
+$\mathcal S$, $U$; $\mathcal C(s)$ & sign vectors with $s_1=1$, matrix of the rows $(s,t)$; pairs of opposite signs & \mbox{\cref{sec:cone}} & \mbox{\hyperref[def:S]{p.~\pageref*{def:S}}}, \mbox{\hyperref[def:X]{p.~\pageref*{def:X}}}\\
+$d$, $X_{pq}$, $\omega_s$ & $e^{2H}$, $e^{2(K_{pq}-H)}$, weights & \mbox{\cref{sec:cone}} & (\ref*{eq:weights}), \mbox{\hyperref[eq:weights]{p.~\pageref*{eq:weights}}}\\
+$M$, $A$ & weighted matrix and its scaled adjugate & \mbox{\cref{sec:cone}} & (\ref*{eq:weights}), \mbox{\hyperref[eq:weights]{p.~\pageref*{eq:weights}}}\\
+$L$, $n_L$ & a set of three sign vectors; its signed $3\times3$ minors divided by $4$ & \mbox{\cref{sec:cone}} & (\ref*{eq:CB}), \mbox{\hyperref[eq:CB]{p.~\pageref*{eq:CB}}}\\
+$\xi_0,\xi_{pq}$ & $d-1$ and $X_{pq}-1$ & \mbox{\cref{sec:cone}} & \nameCref{lem:cert}~\ref*{lem:cert}, \mbox{\hyperref[def:xi]{p.~\pageref*{def:xi}}}\\
+$v^{\mathsf T}$, $\Cov(\cdot,\cdot\mid s)$ & transpose of a column vector; conditional covariance given the pins & \mbox{\cref{sec:cone}} & (\ref*{eq:schur}), \mbox{\hyperref[eq:schur]{p.~\pageref*{eq:schur}}}\\
+$r,r'$ & the two pins other than $p,q$ & \mbox{\cref{sec:pins}} & proof, \mbox{\hyperref[def:rr]{p.~\pageref*{def:rr}}}\\
+$e_1,\dots,e_4$ & unit vectors of $\mathbb R^4$ & \mbox{\cref{sec:cone}} & before the rays, \mbox{\hyperref[def:ray]{p.~\pageref*{def:ray}}}\\
+$\adj M$ & adjugate (classical adjoint) of the matrix $M$ & \mbox{\cref{sec:cone}} & (\ref*{eq:weights}), \mbox{\hyperref[eq:weights]{p.~\pageref*{eq:weights}}}\\
+$\lambda_i$, $\sum_{i\in O}\lambda_i\sigma_i$ & coefficients of the best linear approximation & \mbox{\cref{sec:cor}} & \nameCref{cor:triple}~\ref*{cor:triple}, \mbox{\hyperref[def:lambda]{p.~\pageref*{def:lambda}}}\\
+$J_p,J_q,J_r,J_{r'}$ & couplings of the four arms of the star in the second figure & \mbox{\cref{sec:pins}} & caption, \mbox{\hyperref[def:arms]{p.~\pageref*{def:arms}}}\\
+$\Lambda_r$, $O_r$, $k$, $\phi$ & joined graphs, their observed vertices, their number, dual variable & \mbox{\cref{sec:cor}} & proof, \mbox{\hyperref[def:glue]{p.~\pageref*{def:glue}}}\\
+$a,b$ & vertices joined by the coupling $J_{ab}$ & \mbox{\cref{sec:intro}} & \mbox{\hyperref[def:model]{p.~\pageref*{def:model}}}\\
+$\Sigma_O^{-1}$, $\lvert O\rvert$ & inverse covariance matrix and number of observed spins & \mbox{\cref{sec:intro}} & \mbox{\hyperref[thm:main]{p.~\pageref*{thm:main}}}\\
+$o$, $\sigma_o$ & vertex and its spin in the field comparison & \mbox{\cref{sec:intro}} & \mbox{\hyperref[eq:dss]{p.~\pageref*{eq:dss}}}\\
+$g,h$ & background field and nonnegative perturbation & \mbox{\cref{sec:intro}} & \mbox{\hyperref[eq:dss]{p.~\pageref*{eq:dss}}}\\
+$g\in\R^V$ & real field with one coordinate per vertex of $V$ & \mbox{\cref{sec:avg}} & \mbox{\hyperref[def:Z]{p.~\pageref*{def:Z}}}\\
+$i,j$ & vertices indexing a coupling & \mbox{\cref{sec:avg}} & \mbox{\hyperref[def:Z]{p.~\pageref*{def:Z}}}\\
+$\exp,\log,\partial_{g_x}$ & exponential, natural logarithm and derivative in the field at $x$ & \mbox{\cref{sec:avg}} & \mbox{\hyperref[def:Z]{p.~\pageref*{def:Z}}}\\
+$j$ & index of a random sign and its field vector & \mbox{\cref{sec:avg}} & \mbox{\hyperref[thm:avg]{p.~\pageref*{thm:avg}}}\\
+$i$ & index from $0$ to $3$ of the four fields & \mbox{\cref{sec:avg}} & \mbox{\hyperref[def:split]{p.~\pageref*{def:split}}}\\
+$e$, $e^{2g_w}$ & base of the natural logarithm and exponential of twice the field at $w$ & \mbox{\cref{sec:avg}} & \mbox{\hyperref[def:split]{p.~\pageref*{def:split}}}\\
+$o$, $F_o(g)$ & sole vertex and the four-field function for a single spin & \mbox{\cref{sec:avg}} & \mbox{\hyperref[rem:one]{p.~\pageref*{rem:one}}}\\
+$\sinh,\cosh$ & hyperbolic sine and cosine & \mbox{\cref{sec:avg}} & \mbox{\hyperref[rem:one]{p.~\pageref*{rem:one}}}\\
+$p,q$, $s$ & pin indices and ordered vector of the four pin spins & \mbox{\cref{sec:pins}} & \mbox{\hyperref[def:pins]{p.~\pageref*{def:pins}}}\\
+$r$ & copy index and corresponding row of $W$ & \mbox{\cref{sec:pins}} & \mbox{\hyperref[def:copies]{p.~\pageref*{def:copies}}}\\
+$n_p$ & exponent of $\tau_{i,p}$ in the monomial averaged at vertex $i$ & \mbox{\cref{sec:pins}} & \mbox{\hyperref[def:monomial]{p.~\pageref*{def:monomial}}}\\
+$\epsilon$ & sign of the pin at $q$ when the spin at $p$ is positive & \mbox{\cref{sec:pins}} & \mbox{\hyperref[def:rr]{p.~\pageref*{def:rr}}}\\
+$\tanh$ & hyperbolic tangent & \mbox{\cref{sec:pins}} & \mbox{\hyperref[prop:lin]{p.~\pageref*{prop:lin}}}\\
+$L^2$ & space of square-integrable random variables under the zero-field law & \mbox{\cref{sec:cone}} & \mbox{\hyperref[def:Gamma]{p.~\pageref*{def:Gamma}}}\\
+$\coth$ & hyperbolic cotangent & \mbox{\cref{sec:cone}} & \mbox{\hyperref[eq:ray]{p.~\pageref*{eq:ray}}}\\
+$\operatorname{diag}$ & diagonal matrix with the indicated entries & \mbox{\cref{sec:cone}} & \mbox{\hyperref[def:S]{p.~\pageref*{def:S}}}\\
+$\mathbf 1\{T=1\}$ & one if the four pin spins have positive product and zero otherwise & \mbox{\cref{sec:cone}} & \mbox{\hyperref[eq:weights]{p.~\pageref*{eq:weights}}}\\
+$\mathbb Z[d,X_{12},\dots,$ $X_{34}]$ & ring of polynomials in $d$ and the six $X_{pq}$ with integer coefficients & \mbox{\cref{sec:cone}} & \mbox{\hyperref[eq:weights]{p.~\pageref*{eq:weights}}}\\
+$r$ & nonnegative exponent in the binomial expansion & \mbox{\cref{sec:cone}} & \mbox{\hyperref[def:rbin]{p.~\pageref*{def:rbin}}}\\
+$a,b,c$ & three distinct observed vertices & \mbox{\cref{sec:cor}} & \mbox{\hyperref[cor:triple]{p.~\pageref*{cor:triple}}}\\
+$r$ & graph index in the successive joins & \mbox{\cref{sec:cor}} & \mbox{\hyperref[cor:glue]{p.~\pageref*{cor:glue}}}\\
+$c$ & observed vertex shared by the two graphs & \mbox{\cref{sec:cor}} & \mbox{\hyperref[def:glue]{p.~\pageref*{def:glue}}}\\
+$\mathbf 1\{j=x\}$ & one if the column is $x$ and zero otherwise & \mbox{\cref{sec:cor}} & \mbox{\hyperref[def:glue]{p.~\pageref*{def:glue}}}\\
+\end{longtable}
+\end{document}

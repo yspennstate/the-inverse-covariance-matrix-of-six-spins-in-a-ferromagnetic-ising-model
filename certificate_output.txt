@@ -1,0 +1,9 @@
+(a) A01                                        nonzero   13965  min 1  sum 169205760
+(b) A00 - A01                                  nonzero   14576  min 1  sum 87588864
+(c) sum coth(2K0j) A0j - A00, cleared          nonzero   72225  min 2  sum 1074954240000
+(d) reduced product of two rays, cleared       nonzero   41359  min -28256  sum 168011366400
+all nonnegative: [True, True, True, False]
+direct expansions of the remaining products
+    ray 0 with e1                              nonzero  110612  min 2  sum 1705594060800
+    ray 0 with ray 1                           nonzero  463689  min 4  sum 11403114577920000
+control, coth(4K) in (c): -0.0005856746778424486 (negative)

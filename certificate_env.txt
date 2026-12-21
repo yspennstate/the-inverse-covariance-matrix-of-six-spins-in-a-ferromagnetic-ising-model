@@ -1,0 +1,5 @@
+eb490fff1de3056295589c36e4cd34a5875acd7456301daacef8d177c00c95e9  verify_certificate.py
+15.5
+Python 3.9.6
+numpy 2.0.2
+Sun Dec 20 20:25:26 UTC 2026
