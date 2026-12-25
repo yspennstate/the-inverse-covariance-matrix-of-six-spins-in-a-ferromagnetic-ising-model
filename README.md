@@ -1,5 +1,7 @@
 # The inverse covariance matrix of six spins in a ferromagnetic Ising model
 
+Zenodo: [doi:10.5281/zenodo.25627199](https://doi.org/10.5281/zenodo.25627199) (all versions).
+
 Yitzchak Shmalo  
 December 2026
 
